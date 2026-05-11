@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="한국어 동사">
+<meta name="theme-color" content="#0f0f0f">
+<title>한국어 동사 활용</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222;
+    --border: #2a2a2a;
+    --border2: #333;
+    --text: #f0ede8;
+    --muted: #888;
+    --faint: #444;
+    --accent: #c8b89a;
+    --accent2: #8ba888;
+    --accent3: #a8869a;
+    --past: #8ba888;
+    --present: #c8b89a;
+    --future: #a8869a;
+    --irregular: #c87a6a;
+  }
+
+  html { background: var(--bg); }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  header {
+    padding: 28px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .tab-row::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .tab:active { transform: scale(0.96); }
+
+  .tab.active {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--faint);
+  }
+
+  .tab.irregular-tab.active {
+    border-color: var(--irregular);
+    color: var(--irregular);
+  }
+
+  main { padding: 16px 20px; }
+
+  .verb-header {
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .verb-dict {
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .verb-meta {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .verb-meta .tag {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    font-size: 11px;
+  }
+
+  .tag.irregular { border-color: var(--irregular); color: var(--irregular); }
+  .tag.vowel { border-color: var(--accent2); color: var(--accent2); }
+  .tag.consonant { border-color: var(--accent); color: var(--accent); }
+
+  .rule-note {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: #1a1510;
+    border-radius: 8px;
+    border: 1px solid #3a2a1a;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #c8a87a;
+  }
+
+  .rule-note strong { color: var(--irregular); font-weight: 500; }
+
+  .tense-section { margin-bottom: 12px; }
+
+  .tense-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tense-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .tense-label.past { color: var(--past); }
+  .tense-label.present { color: var(--present); }
+  .tense-label.future { color: var(--future); }
+
+  .forms-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .form-name {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .form-korean {
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .stem-part { color: var(--text); }
+  .ending-part { color: var(--accent); }
+  .ending-part.past { color: var(--past); }
+  .ending-part.present { color: var(--present); }
+  .ending-part.future { color: var(--future); }
+
+  .changed-part { color: var(--irregular); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .section-title {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .pattern-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .pattern-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .pattern-rule {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 4px;
+  }
+
+  .pattern-rule span { color: var(--text); }
+  .pattern-rule .hi { color: var(--accent); }
+  .pattern-rule .irr { color: var(--irregular); }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  footer {
+    text-align: center;
+    padding: 24px 20px 8px;
+    font-size: 11px;
+    color: var(--faint);
+    font-family: 'DM Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>동사 활용</h1>
+    <span class="subtitle">verb conjugation</span>
+  </div>
+  <div class="tab-row" id="tabs"></div>
+</header>
+
+<main id="main"></main>
+
+<script>
+const verbs = [
+  {
+    dict: "먹다",
+    meaning: "to eat",
+    stem: "먹",
+    type: "consonant",
+    irregular: false,
+    conjugations: {
+      past:    { casual: { stem: "먹", end: "었어" }, polite: { stem: "먹", end: "었어요" } },
+      present: { casual: { stem: "먹", end: "어" },   polite: { stem: "먹", end: "어요" } },
+      future:  { casual: { stem: "먹", end: "을 거야" }, polite: { stem: "먹", end: "을 거예요" } }
+    }
+  },
+  {
+    dict: "가다",
+    meaning: "to go",
+    stem: "가",
+    type: "vowel",
+    irregular: false,
+    conjugations: {
+      past:    { casual: { stem: "갔", end: "어" },    polite: { stem: "갔", end: "어요" } },
+      present: { casual: { stem: "가", end: "" },      polite: { stem: "가", end: "요" } },
+      future:  { casual: { stem: "갈", end: " 거야" },  polite: { stem: "갈", end: " 거예요" } }
+    }
+  },
+  {
+    dict: "하다",
+    meaning: "to do",
+    stem: "하",
+    type: "vowel",
+    irregular: false,
+    conjugations: {
+      past:    { casual: { stem: "했", end: "어" },    polite: { stem: "했", end: "어요" } },
+      present: { casual: { stem: "해", end: "" },      polite: { stem: "해", end: "요" } },
+      future:  { casual: { stem: "할", end: " 거야" },  polite: { stem: "할", end: " 거예요" } }
+    }
+  },
+  {
+    dict: "돕다",
+    meaning: "to help",
+    stem: "돕",
+    type: "consonant",
+    irregular: true,
+    irregularType: "ㅂ",
+    note: "ㅂ irregular: the final ㅂ drops and becomes 오 or 우 before a vowel ending. Before 아/어 → 도와, not 돕어.",
+    conjugations: {
+      past:    { casual: { stem: "도왔", end: "어", changed: true },    polite: { stem: "도왔", end: "어요", changed: true } },
+      present: { casual: { stem: "도와", end: "", changed: true },      polite: { stem: "도와", end: "요", changed: true } },
+      future:  { casual: { stem: "도울", end: " 거야", changed: true },  polite: { stem: "도울", end: " 거예요", changed: true } }
+    }
+  },
+  {
+    dict: "춥다",
+    meaning: "to be cold",
+    stem: "춥",
+    type: "consonant",
+    irregular: true,
+    irregularType: "ㅂ",
+    note: "ㅂ irregular: ㅂ → 우 before vowels. 춥 + 어 → 추워. Same pattern as 돕다 but uses 우 not 오.",
+    conjugations: {
+      past:    { casual: { stem: "추웠", end: "어", changed: true },    polite: { stem: "추웠", end: "어요", changed: true } },
+      present: { casual: { stem: "추워", end: "", changed: true },      polite: { stem: "추워", end: "요", changed: true } },
+      future:  { casual: { stem: "추울", end: " 거야", changed: true },  polite: { stem: "추울", end: " 거예요", changed: true } }
+    }
+  },
+  {
+    dict: "듣다",
+    meaning: "to listen",
+    stem: "듣",
+    type: "consonant",
+    irregular: true,
+    irregularType: "ㄷ",
+    note: "ㄷ irregular: final ㄷ becomes ㄹ before a vowel ending. 듣 + 어 → 들어. But stays ㄷ before consonants (듣고, 듣지).",
+    conjugations: {
+      past:    { casual: { stem: "들었", end: "어", changed: true },    polite: { stem: "들었", end: "어요", changed: true } },
+      present: { casual: { stem: "들", end: "어", changed: true },      polite: { stem: "들", end: "어요", changed: true } },
+      future:  { casual: { stem: "들을", end: " 거야", changed: true },  polite: { stem: "들을", end: " 거예요", changed: true } }
+    }
+  },
+  {
+    dict: "걷다",
+    meaning: "to walk",
+    stem: "걷",
+    type: "consonant",
+    irregular: true,
+    irregularType: "ㄷ",
+    note: "ㄷ irregular: 걷 + 어 → 걸어. Same ㄷ→ㄹ pattern as 듣다. Not all ㄷ verbs are irregular — 받다 (to receive) is regular.",
+    conjugations: {
+      past:    { casual: { stem: "걸었", end: "어", changed: true },    polite: { stem: "걸었", end: "어요", changed: true } },
+      present: { casual: { stem: "걸", end: "어", changed: true },      polite: { stem: "걸", end: "어요", changed: true } },
+      future:  { casual: { stem: "걸을", end: " 거야", changed: true },  polite: { stem: "걸을", end: " 거예요", changed: true } }
+    }
+  },
+  {
+    dict: "모르다",
+    meaning: "to not know",
+    stem: "모르",
+    type: "vowel",
+    irregular: true,
+    irregularType: "르",
+    note: "르 irregular: the 으 of 르 drops, and ㄹ doubles onto the previous syllable. 모르 + 아 → 몰라 (not 모르아). One of the most common patterns.",
+    conjugations: {
+      past:    { casual: { stem: "몰랐", end: "어", changed: true },    polite: { stem: "몰랐", end: "어요", changed: true } },
+      present: { casual: { stem: "몰", end: "라", changed: true },      polite: { stem: "몰", end: "라요", changed: true } },
+      future:  { casual: { stem: "모를", end: " 거야", changed: true },  polite: { stem: "모를", end: " 거예요", changed: true } }
+    }
+  },
+  {
+    dict: "부르다",
+    meaning: "to call/sing",
+    stem: "부르",
+    type: "vowel",
+    irregular: true,
+    irregularType: "르",
+    note: "르 irregular: 부르 + 어 → 불러. The ㄹ doubles back onto 부, giving 불러. Same pattern as 모르다.",
+    conjugations: {
+      past:    { casual: { stem: "불렀", end: "어", changed: true },    polite: { stem: "불렀", end: "어요", changed: true } },
+      present: { casual: { stem: "불", end: "러", changed: true },      polite: { stem: "불", end: "러요", changed: true } },
+      future:  { casual: { stem: "부를", end: " 거야", changed: true },  polite: { stem: "부를", end: " 거예요", changed: true } }
+    }
+  }
+];
+
+const tenses = ["past","present","future"];
+const tenseKorean = { past: "과거", present: "현재", future: "미래" };
+
+let active = 0;
+
+function renderTabs() {
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = verbs.map((v,i) => {
+    const isIrr = v.irregular;
+    return `<button class="tab${i===active?' active':''}${isIrr?' irregular-tab':''}" onclick="select(${i})">${v.dict}</button>`;
+  }).join("");
+}
+
+function formHTML(conj, tense) {
+  const changed = conj.changed;
+  const stemClass = changed ? "changed-part" : "stem-part";
+  const endClass = `ending-part ${tense}`;
+  return `<span class="${stemClass}">${conj.stem}</span><span class="${endClass}">${conj.end}</span>`;
+}
+
+function renderMain() {
+  const v = verbs[active];
+  const tagClass = v.irregular ? "irregular" : v.type;
+  const tagLabel = v.irregular ? `${v.irregularType} 불규칙` : (v.type === "vowel" ? "모음 어간" : "자음 어간");
+
+  let noteHTML = "";
+  if (v.note) {
+    noteHTML = `<div class="rule-note"><strong>${v.irregularType} 불규칙:</strong> ${v.note}</div>`;
+  }
+
+  const tensesHTML = tenses.map(t => `
+    <div class="tense-section">
+      <div class="tense-label ${t}">${tenseKorean[t]}</div>
+      <div class="forms-row">
+        <div class="form-card">
+          <div class="form-name">반말</div>
+          <div class="form-korean">${formHTML(v.conjugations[t].casual, t)}</div>
+        </div>
+        <div class="form-card">
+          <div class="form-name">존댓말</div>
+          <div class="form-korean">${formHTML(v.conjugations[t].polite, t)}</div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  const patternHTML = v.irregular ? "" : `
+    <div class="divider"></div>
+    <div class="section-title">pattern</div>
+    <div class="pattern-box">
+      <div class="pattern-title">어간: <span style="color:var(--accent)">${v.stem}</span></div>
+      <div class="pattern-rule">현재: <span>${v.stem}</span> + <span class="hi">${v.type === 'vowel' ? '아/어/여 (→요)' : '어 (→요)'}</span></div>
+      <div class="pattern-rule">과거: <span>${v.stem}</span> + <span class="hi">${v.type === 'vowel' ? '았/었' : '었'}</span> + 어 (→요)</div>
+      <div class="pattern-rule">미래: <span>${v.stem}</span> + <span class="hi">${v.type === 'vowel' ? 'ㄹ' : '을'}</span> 거야 (→거예요)</div>
+    </div>
+  `;
+
+  document.getElementById("main").innerHTML = `
+    <div class="verb-header">
+      <div class="verb-dict">${v.dict} <span style="font-size:14px;color:var(--muted);font-weight:300">${v.meaning}</span></div>
+      <div class="verb-meta">
+        <span class="tag ${tagClass}">${tagLabel}</span>
+      </div>
+    </div>
+    ${noteHTML}
+    ${tensesHTML}
+    ${patternHTML}
+  `;
+}
+
+window.select = function(i) { active = i; renderTabs(); renderMain(); window.scrollTo(0,0); };
+renderTabs();
+renderMain();
+</script>
+
+<footer>한국어 동사 활용 · 저장해서 쓰세요</footer>
+</body>
+</html>
