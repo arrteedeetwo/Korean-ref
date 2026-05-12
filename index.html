@@ -415,6 +415,7 @@ const verbs = [
 
 const tenses = ["past","present","future"];
 const tenseKorean = { past: "과거", present: "현재", future: "미래" };
+const tenseEnglish = { past: "past", present: "present", future: "future" };
 
 let active = 0;
 
@@ -445,7 +446,7 @@ function renderMain() {
 
   const tensesHTML = tenses.map(t => `
     <div class="tense-section">
-      <div class="tense-label ${t}">${tenseKorean[t]}</div>
+      <div class="tense-label ${t}">${tenseKorean[t]} <span style="font-size:9px;opacity:0.5;letter-spacing:0.08em">${tenseEnglish[t]}</span></div>
       <div class="forms-row">
         <div class="form-card">
           <div class="form-name">반말</div>
